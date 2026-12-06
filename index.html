@@ -87,6 +87,21 @@
   .card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(10,31,92,.14)}
   .card .foto{position:relative;aspect-ratio:4/3;background:var(--celeste-suave);overflow:hidden}
   .card .foto img{width:100%;height:100%;object-fit:cover}
+  .flecha{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--azul-oscuro);display:grid;place-items:center;cursor:pointer;z-index:3;box-shadow:0 2px 10px rgba(0,0,0,.18);transition:opacity .2s,background .2s;padding:0}
+  .flecha:hover{background:#fff}
+  .flecha svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .flecha.izq{left:10px}.flecha.der{right:10px}
+  .card .flecha{opacity:0}
+  .card .foto:hover .flecha{opacity:1}
+  @media (hover:none){.card .flecha{opacity:.85;width:34px;height:34px}}
+  .puntos{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2}
+  .puntos span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 3px rgba(0,0,0,.3);transition:.2s}
+  .puntos span.on{background:#fff;transform:scale(1.25)}
+  .contador{position:absolute;bottom:10px;right:12px;z-index:2;background:rgba(6,16,48,.65);color:#fff;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:999px}
+  .galeria-principal{position:relative}
+  .galeria-principal .flecha{width:46px;height:46px}
+  .galeria-principal .flecha svg{width:22px;height:22px}
+  .card .foto img,.galeria-principal img{transition:opacity .18s}
   .badge{position:absolute;top:14px;left:14px;padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:var(--azul)}
   .badge.arriendo{background:#0E8A6B}
   .badge.destacada{left:auto;right:14px;background:#F2B705;color:var(--azul-oscuro)}
@@ -547,6 +562,38 @@ async function cargarPropiedades(){
   llenarSelects(); renderGrilla();
 }
 
+const ICO_IZQ = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+const ICO_DER = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const idxCard = {};                       // id -> índice de foto visible en la tarjeta
+let modalId = null, modalIdx = 0;
+
+function fotosDe(p){ return (p.fotos && p.fotos.length) ? p.fotos.map(srcFoto) : [fotoPlaceholder(p.tipo)]; }
+function precargar(src){ const i = new Image(); i.src = src; }
+function indicador(n, i){
+  if(n < 2) return "";
+  return n <= 7 ? `<div class="puntos">${Array.from({length:n},(_,k)=>`<span class="${k===i?"on":""}"></span>`).join("")}</div>`
+                : `<div class="contador">${i+1} / ${n}</div>`;
+}
+function cambiarFotoCard(ev, id, dir){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  const p = propiedades.find(x => x.id === id); if(!p) return;
+  const fotos = fotosDe(p), n = fotos.length; if(n < 2) return;
+  const i = ((idxCard[id] || 0) + dir + n) % n; idxCard[id] = i;
+  const caja = document.querySelector(`.card[data-id="${id}"] .foto`); if(!caja) return;
+  caja.querySelector("img").src = fotos[i];
+  const ind = caja.querySelector(".puntos,.contador"); if(ind) ind.outerHTML = indicador(n, i);
+  precargar(fotos[(i + dir + n) % n]);
+}
+/* Deslizar con el dedo */
+let toqueX = null, toqueY = null, deslizo = false;
+function inicioToque(e){ toqueX = e.touches[0].clientX; toqueY = e.touches[0].clientY; deslizo = false; }
+function finToque(e, accion){
+  if(toqueX === null) return;
+  const dx = e.changedTouches[0].clientX - toqueX, dy = e.changedTouches[0].clientY - toqueY;
+  toqueX = null;
+  if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){ deslizo = true; accion(dx < 0 ? 1 : -1); setTimeout(() => deslizo = false, 350); }
+}
+
 function renderGrilla(){
   const texto = document.getElementById("f-texto").value.trim().toLowerCase();
   const op = document.getElementById("f-operacion").value || filtroOp;
@@ -562,9 +609,11 @@ function renderGrilla(){
   if(!propiedades.length){ g.innerHTML = `<div class="sin-resultados">Pronto publicaremos nuevas propiedades.<br><a href="${linkWsp('Hola, estoy buscando una propiedad.')}" target="_blank" style="color:var(--azul);font-weight:700">Cuéntanos qué buscas y te ayudamos →</a></div>`; return; }
   if(!lista.length){ g.innerHTML = `<div class="sin-resultados">No encontramos propiedades con esos filtros. <br><a href="${linkWsp('Hola, busco una propiedad y no la encontré en el sitio.')}" target="_blank" style="color:var(--azul);font-weight:700">Escríbenos y la buscamos por ti →</a></div>`; return; }
   g.innerHTML = lista.map(p => `
-    <article class="card" onclick="abrirModal('${p.id}')">
-      <div class="foto">
-        <img src="${portada(p)}" alt="${esc(p.titulo)}" loading="lazy">
+    <article class="card" data-id="${p.id}" onclick="if(!deslizo)abrirModal('${p.id}', idxCard['${p.id}']||0)">
+      <div class="foto" ontouchstart="inicioToque(event)" ontouchend="finToque(event, d => cambiarFotoCard(null,'${p.id}',d))">
+        <img src="${fotosDe(p)[Math.min(idxCard[p.id]||0, fotosDe(p).length-1)]}" alt="${esc(p.titulo)}" loading="lazy">
+        ${fotosDe(p).length > 1 ? `<button class="flecha izq" aria-label="Foto anterior" onclick="cambiarFotoCard(event,'${p.id}',-1)">${ICO_IZQ}</button><button class="flecha der" aria-label="Foto siguiente" onclick="cambiarFotoCard(event,'${p.id}',1)">${ICO_DER}</button>` : ""}
+        ${indicador(fotosDe(p).length, Math.min(idxCard[p.id]||0, fotosDe(p).length-1))}
         <span class="badge ${p.operacion}">${p.operacion === "venta" ? "Venta" : "Arriendo"}</span>
         ${p.destacada ? '<span class="badge destacada">Destacada</span>' : ""}
       </div>
@@ -593,9 +642,10 @@ function llenarSelects(){
   ft.value = vt; fr.value = vr;
 }
 
-function abrirModal(id){
+function abrirModal(id, inicio){
   const p = propiedades.find(x => x.id === id); if(!p) return;
-  const fotos = (p.fotos && p.fotos.length) ? p.fotos.map(srcFoto) : [fotoPlaceholder(p.tipo)];
+  const fotos = fotosDe(p);
+  modalId = id; modalIdx = Math.min(inicio || 0, fotos.length - 1);
   const filas = [
     ["Operación", p.operacion === "venta" ? "Venta" : "Arriendo"], ["Tipo", p.tipo],
     ["Comuna", p.comuna], ["Región", p.region],
@@ -605,8 +655,11 @@ function abrirModal(id){
   ].filter(Boolean);
   document.getElementById("modal-contenido").innerHTML = `
     <button class="cerrar" onclick="cerrarModal()">×</button>
-    <div class="galeria-principal"><img id="foto-grande" src="${fotos[0]}" alt="${esc(p.titulo)}"></div>
-    ${fotos.length > 1 ? `<div class="miniaturas">${fotos.map((f,i)=>`<img src="${f}" class="${i===0?"activa":""}" onclick="document.getElementById('foto-grande').src=this.src;document.querySelectorAll('.miniaturas img').forEach(m=>m.classList.remove('activa'));this.classList.add('activa')">`).join("")}</div>` : ""}
+    <div class="galeria-principal" ontouchstart="inicioToque(event)" ontouchend="finToque(event, d => moverModal(d))">
+      <img id="foto-grande" src="${fotos[modalIdx]}" alt="${esc(p.titulo)}">
+      ${fotos.length > 1 ? `<button class="flecha izq" aria-label="Foto anterior" onclick="moverModal(-1)">${ICO_IZQ}</button><button class="flecha der" aria-label="Foto siguiente" onclick="moverModal(1)">${ICO_DER}</button><div class="contador" id="contador-modal">${modalIdx+1} / ${fotos.length}</div>` : ""}
+    </div>
+    ${fotos.length > 1 ? `<div class="miniaturas">${fotos.map((f,i)=>`<img src="${f}" loading="lazy" class="${i===modalIdx?"activa":""}" onclick="irAFoto(${i})">`).join("")}</div>` : ""}
     <div class="detalle">
       <div>
         <span class="badge ${p.operacion}" style="position:static;display:inline-block">${p.operacion === "venta" ? "Venta" : "Arriendo"}</span>
@@ -624,8 +677,25 @@ function abrirModal(id){
   document.getElementById("modal").classList.add("abierto");
   document.body.style.overflow = "hidden";
 }
+function irAFoto(i){
+  const p = propiedades.find(x => x.id === modalId); if(!p) return;
+  const fotos = fotosDe(p), n = fotos.length;
+  modalIdx = (i + n) % n;
+  document.getElementById("foto-grande").src = fotos[modalIdx];
+  const c = document.getElementById("contador-modal"); if(c) c.textContent = `${modalIdx+1} / ${n}`;
+  document.querySelectorAll(".miniaturas img").forEach((m,k) => m.classList.toggle("activa", k === modalIdx));
+  const act = document.querySelector(".miniaturas img.activa"); if(act) act.scrollIntoView({block:"nearest", inline:"center", behavior:"smooth"});
+  precargar(fotos[(modalIdx + 1) % n]);
+}
+function moverModal(d){ irAFoto(modalIdx + d); }
 function cerrarModal(){ document.getElementById("modal").classList.remove("abierto"); document.body.style.overflow = ""; }
-document.addEventListener("keydown", e => { if(e.key === "Escape"){ cerrarModal(); cerrarAdmin(); } });
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){ cerrarModal(); cerrarAdmin(); }
+  if(document.getElementById("modal").classList.contains("abierto")){
+    if(e.key === "ArrowRight") moverModal(1);
+    if(e.key === "ArrowLeft") moverModal(-1);
+  }
+});
 
 function enviarFormulario(e){
   e.preventDefault();
