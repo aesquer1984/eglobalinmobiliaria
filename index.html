@@ -102,6 +102,17 @@
   .galeria-principal .flecha{width:46px;height:46px}
   .galeria-principal .flecha svg{width:22px;height:22px}
   .card .foto img,.galeria-principal img{transition:opacity .18s}
+  .btn-icono{position:absolute;top:14px;right:64px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:var(--sombra);cursor:pointer;z-index:2;display:grid;place-items:center;color:var(--azul)}
+  .btn-icono svg,.btn-compartir svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .btn-compartir{background:#fff;color:var(--azul);border:2px solid var(--azul);justify-content:center}
+  .btn-compartir:hover{background:var(--celeste-suave)}
+  .menu-compartir{position:fixed;z-index:120;background:#fff;border-radius:14px;box-shadow:0 14px 40px rgba(6,16,48,.25);padding:8px;min-width:230px;display:none}
+  .menu-compartir.abierto{display:block}
+  .menu-compartir button,.menu-compartir a{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;background:none;border-radius:9px;font-family:inherit;font-size:.9rem;font-weight:600;color:var(--texto);cursor:pointer;text-align:left}
+  .menu-compartir button:hover,.menu-compartir a:hover{background:var(--celeste-suave)}
+  .menu-compartir .ico{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.8rem;flex:none}
+  .menu-compartir .ico svg{width:16px;height:16px;fill:#fff}
+  .aviso-copiado{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--azul-oscuro);color:#fff;padding:11px 20px;border-radius:999px;font-weight:600;font-size:.9rem;z-index:130;box-shadow:var(--sombra);display:none}
   .badge{position:absolute;top:14px;left:14px;padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:var(--azul)}
   .badge.arriendo{background:#0E8A6B}
   .badge.destacada{left:auto;right:14px;background:#F2B705;color:var(--azul-oscuro)}
@@ -435,6 +446,9 @@
   </div>
 </footer>
 
+<div class="menu-compartir" id="menu-compartir"></div>
+<div class="aviso-copiado" id="aviso-copiado">✓ Enlace copiado</div>
+
 <!-- ===================== WHATSAPP ===================== -->
 <span class="wsp-tip">¿Hablamos?</span>
 <a class="wsp" id="btn-wsp" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
@@ -498,6 +512,7 @@
       <div class="lista-admin">
         <h3 style="color:var(--azul-oscuro);margin-bottom:6px">Propiedades publicadas</h3>
         <div id="lista-admin"></div>
+        <div class="admin-acciones"><button class="btn btn-chico" type="button" style="border:1px solid var(--borde)" onclick="actualizarEnlaces()">🔗 Actualizar enlaces para compartir</button></div>
       </div>
     </div>
   </div>
@@ -560,6 +575,11 @@ async function cargarPropiedades(){
     propiedades = r.ok ? await r.json() : [];
   }catch(e){ propiedades = []; }
   llenarSelects(); renderGrilla();
+  const pid = new URLSearchParams(location.search).get("p");
+  if(pid && propiedades.some(x => x.id === pid)){
+    document.getElementById("propiedades").scrollIntoView();
+    abrirModal(pid);
+  }
 }
 
 const ICO_IZQ = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -642,6 +662,47 @@ function llenarSelects(){
   ft.value = vt; fr.value = vr;
 }
 
+/* ---------------- COMPARTIR ---------------- */
+const ICO_COMPARTIR = '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+const baseSitio = () => new URL("./", location.href).href.split("?")[0].split("#")[0];
+const enlaceDe = (p) => baseSitio() + (p.enlace || ("?p=" + p.id));
+function resumenDe(p){
+  const partes = [p.tipo + (p.operacion === "venta" ? " en venta" : " en arriendo"), p.comuna];
+  if(p.dormitorios) partes.push(p.dormitorios + " dorm.");
+  if(p.banos) partes.push(p.banos + " baño" + (p.banos > 1 ? "s" : ""));
+  if(p.m2) partes.push(p.m2 + " m² útiles"); else if(p.m2total) partes.push(Number(p.m2total).toLocaleString("es-CL") + " m²");
+  return partes.join(" · ");
+}
+async function compartir(ev, id){
+  if(ev) ev.stopPropagation();
+  const p = propiedades.find(x => x.id === id); if(!p) return;
+  const url = enlaceDe(p), titulo = `${p.titulo} – ${formatoPrecio(p)}`;
+  const tactil = window.matchMedia("(hover: none)").matches;
+  if(tactil && navigator.share){
+    try{ await navigator.share({ title: titulo, text: `${titulo}\n${resumenDe(p)}`, url }); return; }catch(e){ if(e.name === "AbortError") return; }
+  }
+  const t = encodeURIComponent(`${titulo}\n${resumenDe(p)}\n`), u = encodeURIComponent(url);
+  const m = document.getElementById("menu-compartir");
+  m.innerHTML = `
+    <button onclick="copiarEnlace('${url}')"><span class="ico" style="background:var(--azul)">🔗</span>Copiar enlace</button>
+    <a target="_blank" rel="noopener" href="https://wa.me/?text=${t}${u}"><span class="ico" style="background:#25D366"><svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11.2 19.5L3 29l6.7-1.7A13 13 0 1 0 16 3zm6 18.7c-.3.8-1.5 1.5-2.2 1.5-.6.1-1.3.1-2-.1-.5-.2-1-.3-1.8-.7-3.2-1.4-5.3-4.6-5.4-4.8-.2-.2-1.3-1.7-1.3-3.3s.8-2.3 1.1-2.7c.3-.3.6-.4.8-.4h.6c.2 0 .5 0 .7.6l1 2.4c.1.2.1.4 0 .6l-.3.5-.5.6c-.2.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.4 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.3.7-.2l2.2 1c.3.2.5.2.6.4 0 .1 0 .7-.2 1.5z"/></svg></span>WhatsApp</a>
+    <a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${u}"><span class="ico" style="background:#1877F2"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-2.8 0-4 1.7-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8.5c0-.3.2-.5.5-.5z"/></svg></span>Facebook</a>
+    <a href="mailto:?subject=${encodeURIComponent(titulo)}&body=${t}${u}"><span class="ico" style="background:#5D6680">✉</span>Correo</a>`;
+  const r = (ev && ev.currentTarget) ? ev.currentTarget.getBoundingClientRect() : {left:innerWidth/2, bottom:innerHeight/2, right:innerWidth/2};
+  m.classList.add("abierto");
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.right - w)) + "px";
+  m.style.top = (r.bottom + 8 + h > innerHeight ? Math.max(10, r.top - h - 8) : r.bottom + 8) + "px";
+}
+function cerrarMenuCompartir(){ document.getElementById("menu-compartir").classList.remove("abierto"); }
+document.addEventListener("click", e => { if(!e.target.closest("#menu-compartir")) cerrarMenuCompartir(); });
+async function copiarEnlace(url){
+  try{ await navigator.clipboard.writeText(url); }
+  catch(e){ const t = document.createElement("textarea"); t.value = url; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  cerrarMenuCompartir();
+  const a = document.getElementById("aviso-copiado"); a.style.display = "block"; clearTimeout(a._t); a._t = setTimeout(() => a.style.display = "none", 2000);
+}
+
 function abrirModal(id, inicio){
   const p = propiedades.find(x => x.id === id); if(!p) return;
   const fotos = fotosDe(p);
@@ -655,6 +716,7 @@ function abrirModal(id, inicio){
   ].filter(Boolean);
   document.getElementById("modal-contenido").innerHTML = `
     <button class="cerrar" onclick="cerrarModal()">×</button>
+    <button class="btn-icono" title="Compartir" aria-label="Compartir" onclick="compartir(event,'${p.id}')">${ICO_COMPARTIR}</button>
     <div class="galeria-principal" ontouchstart="inicioToque(event)" ontouchend="finToque(event, d => moverModal(d))">
       <img id="foto-grande" src="${fotos[modalIdx]}" alt="${esc(p.titulo)}">
       ${fotos.length > 1 ? `<button class="flecha izq" aria-label="Foto anterior" onclick="moverModal(-1)">${ICO_IZQ}</button><button class="flecha der" aria-label="Foto siguiente" onclick="moverModal(1)">${ICO_DER}</button><div class="contador" id="contador-modal">${modalIdx+1} / ${fotos.length}</div>` : ""}
@@ -671,11 +733,13 @@ function abrirModal(id, inicio){
         <div class="precio" style="border:0;display:block">${formatoPrecio(p)}${p.operacion==="arriendo"?"<small>/ mes</small>":""}</div>
         ${filas.map(f => `<div><span>${f[0]}</span><b>${esc(f[1])}</b></div>`).join("")}
         <a class="btn btn-wsp" target="_blank" href="${linkWsp(`Hola Eglobal, me interesa la propiedad: "${p.titulo}" en ${p.comuna} (${formatoPrecio(p)}). ¿Me pueden dar más información?`)}">Consultar por WhatsApp</a>
+        <button class="btn btn-compartir" onclick="compartir(event,'${p.id}')">${ICO_COMPARTIR} Compartir propiedad</button>
         <a class="btn btn-azul" href="#contacto" onclick="cerrarModal()">Agendar visita</a>
       </div>
     </div>`;
   document.getElementById("modal").classList.add("abierto");
   document.body.style.overflow = "hidden";
+  try{ history.replaceState(null, "", "?p=" + encodeURIComponent(id)); }catch(e){}
 }
 function irAFoto(i){
   const p = propiedades.find(x => x.id === modalId); if(!p) return;
@@ -688,7 +752,11 @@ function irAFoto(i){
   precargar(fotos[(modalIdx + 1) % n]);
 }
 function moverModal(d){ irAFoto(modalIdx + d); }
-function cerrarModal(){ document.getElementById("modal").classList.remove("abierto"); document.body.style.overflow = ""; }
+function cerrarModal(){
+  const m = document.getElementById("modal"); if(!m.classList.contains("abierto")) return;
+  m.classList.remove("abierto"); document.body.style.overflow = ""; cerrarMenuCompartir();
+  try{ if(new URLSearchParams(location.search).has("p")) history.replaceState(null, "", location.pathname); }catch(e){}
+}
 document.addEventListener("keydown", e => {
   if(e.key === "Escape"){ cerrarModal(); cerrarAdmin(); }
   if(document.getElementById("modal").classList.contains("abierto")){
@@ -781,7 +849,7 @@ async function leerPropiedadesGitHub(){
 }
 
 /* Hace un solo "commit" con: fotos nuevas, fotos a borrar y propiedades.json actualizado */
-async function publicarEnGitHub(nuevaLista, fotosNuevas, fotosBorrar, mensaje){
+async function publicarEnGitHub(nuevaLista, fotosNuevas, fotosBorrar, mensaje, textos = []){
   const c = leerConfig(), base = `/repos/${c.usuario}/${c.repo}`;
   const ref = await gh(`${base}/git/ref/heads/${c.rama}`);
   const commitActual = await gh(`${base}/git/commits/${ref.object.sha}`);
@@ -792,7 +860,8 @@ async function publicarEnGitHub(nuevaLista, fotosNuevas, fotosBorrar, mensaje){
     const blob = await gh(`${base}/git/blobs`, { method:"POST", body: JSON.stringify({ content: f.data.split(",")[1], encoding:"base64" }) });
     arbol.push({ path: f.ruta, mode:"100644", type:"blob", sha: blob.sha });
   }
-  for(const ruta of fotosBorrar){ if(ruta.startsWith("img/")) arbol.push({ path: ruta, mode:"100644", type:"blob", sha: null }); }
+  for(const ruta of fotosBorrar){ if(ruta.startsWith("img/") || ruta.startsWith("p/")) arbol.push({ path: ruta, mode:"100644", type:"blob", sha: null }); }
+  for(const t of textos) arbol.push({ path: t.ruta, mode:"100644", type:"blob", content: t.contenido });
   arbol.push({ path:"propiedades.json", mode:"100644", type:"blob", content: JSON.stringify(nuevaLista, null, 2) });
   estado("Guardando cambios en GitHub…");
   let nuevoArbol;
@@ -850,6 +919,78 @@ const CAMPOS = ["titulo","operacion","tipo","precio","moneda","comuna","region",
 const NUMERICOS = ["precio","dormitorios","banos","m2","m2total","estac","bodegas"];
 const slug = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
 
+/* Genera la página para compartir (p/<nombre>/index.html) con vista previa para WhatsApp/Facebook */
+function imagenOG(src){
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const W = 1200, H = 630, c = document.createElement("canvas"); c.width = W; c.height = H;
+      const k = Math.max(W / img.width, H / img.height), w = img.width * k, h = img.height * k;
+      c.getContext("2d").drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+      res(c.toDataURL("image/jpeg", 0.78));
+    };
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+}
+async function prepararCompartir(p, marca){
+  const textos = [], binarios = [], borrar = [];
+  if(!p.enlace) p.enlace = `p/${slug(p.titulo) || "propiedad"}-${p.id}/`;
+  if(p.fotos && p.fotos.length){
+    const data = await imagenOG(srcFoto(p.fotos[0]) + (srcFoto(p.fotos[0]).startsWith("data:") ? "" : "?t=" + Date.now()));
+    if(data){
+      const ruta = `img/og-${p.id}-${marca}.jpg`;
+      if(p.og && p.og !== ruta) borrar.push(p.og);
+      p.og = ruta; binarios.push({ ruta, data });
+    }
+  }
+  const base = baseSitio(), titulo = `${p.titulo} – ${formatoPrecio(p)}`, desc = resumenDe(p) + ". Eglobal Gestión Inmobiliaria.";
+  const volver = "../../?p=" + encodeURIComponent(p.id);
+  textos.push({ ruta: p.enlace + "index.html", contenido:
+`<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(titulo)} | Eglobal Gestión Inmobiliaria</title>
+<meta name="description" content="${esc(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Eglobal Gestión Inmobiliaria">
+<meta property="og:title" content="${esc(titulo)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(base + p.enlace)}">
+${p.og ? `<meta property="og:image" content="${esc(base + p.og)}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">` : ""}
+<link rel="canonical" href="${esc(base + "?p=" + p.id)}">
+<meta http-equiv="refresh" content="0; url=${volver}">
+<script>location.replace(${JSON.stringify(volver)});<\/script>
+</head><body style="font-family:sans-serif;text-align:center;padding:40px">
+<p>Cargando propiedad… <a href="${volver}">Ver ${esc(p.titulo)}</a></p>
+</body></html>
+`});
+  return { textos, binarios, borrar };
+}
+async function prepararTodas(lista, marca, soloFaltantes, excepto){
+  const r = { textos: [], binarios: [], borrar: [] };
+  for(const p of lista){
+    if(p.id === excepto || (soloFaltantes && p.enlace)) continue;
+    const x = await prepararCompartir(p, marca);
+    r.textos.push(...x.textos); r.binarios.push(...x.binarios); r.borrar.push(...x.borrar);
+  }
+  return r;
+}
+async function actualizarEnlaces(){
+  if(publicando) return; publicando = true;
+  try{
+    estado("Generando enlaces para compartir…");
+    const lista = await leerPropiedadesGitHub();
+    const x = await prepararTodas(lista, Date.now().toString(36), false);
+    await publicarEnGitHub(lista, x.binarios, x.borrar, "Actualizar enlaces para compartir", x.textos);
+    propiedades = lista; renderListaAdmin();
+    estadoOk("✅ Enlaces y vistas previas actualizados. Estarán activos en 1–2 minutos.");
+  }catch(err){ estado("❌ No se pudo actualizar: " + esc(err.message), true); }
+  finally{ publicando = false; }
+}
+
 let publicando = false;
 async function guardarPropiedad(e){
   e.preventDefault();
@@ -874,11 +1015,19 @@ async function guardarPropiedad(e){
 
     const anterior = lista.find(x => x.id === id);
     const fotosBorrar = anterior ? (anterior.fotos || []).filter(f => !p.fotos.includes(f)) : [];
+    if(anterior){ p.enlace = anterior.enlace; p.og = anterior.og; }
     const i = lista.findIndex(x => x.id === id);
     if(i >= 0) lista[i] = p; else lista.unshift(p);
 
-    await publicarEnGitHub(lista, fotosNuevas, fotosBorrar, (anterior ? "Editar" : "Publicar") + " propiedad: " + p.titulo);
     fotosNuevas.forEach(f => fotosSesion[f.ruta] = f.data);
+    estado("Preparando enlace para compartir…");
+    const propia = await prepararCompartir(p, marca);
+    const otras = await prepararTodas(lista, marca, true, p.id);       // crea enlaces que falten en otras propiedades
+    await publicarEnGitHub(lista,
+      fotosNuevas.concat(propia.binarios, otras.binarios),
+      fotosBorrar.concat(propia.borrar, otras.borrar),
+      (anterior ? "Editar" : "Publicar") + " propiedad: " + p.titulo,
+      propia.textos.concat(otras.textos));
     propiedades = lista; llenarSelects(); renderGrilla(); renderListaAdmin(); limpiarAdmin();
     estadoOk(`✅ <b>${esc(p.titulo)}</b> publicada. Aparecerá en el sitio para todos en 1–2 minutos.`);
   }catch(err){
@@ -904,7 +1053,8 @@ async function eliminarPropiedad(id){
   try{
     estado("Eliminando…");
     const lista = (await leerPropiedadesGitHub()).filter(x => x.id !== id);
-    await publicarEnGitHub(lista, [], p.fotos || [], "Eliminar propiedad: " + p.titulo);
+    const borrar = (p.fotos || []).concat(p.og ? [p.og] : [], p.enlace ? [p.enlace + "index.html"] : []);
+    await publicarEnGitHub(lista, [], borrar, "Eliminar propiedad: " + p.titulo);
     propiedades = lista; llenarSelects(); renderGrilla(); renderListaAdmin();
     estadoOk(`🗑 <b>${esc(p.titulo)}</b> eliminada. Desaparecerá del sitio en 1–2 minutos.`);
   }catch(err){ estado("❌ No se pudo eliminar: " + esc(err.message), true); }
@@ -917,7 +1067,7 @@ function limpiarAdmin(){
 function renderListaAdmin(){
   document.getElementById("lista-admin").innerHTML = propiedades.map(p => `
     <div class="item"><span><b>${esc(p.titulo)}</b><br><small style="color:var(--gris)">${p.operacion} · ${esc(p.comuna)} · ${formatoPrecio(p)} · ${(p.fotos||[]).length} foto(s)</small></span>
-    <span style="display:flex;gap:6px"><button class="btn btn-chico" style="border:1px solid var(--borde)" onclick="editarPropiedad('${p.id}')">Editar</button><button class="btn btn-chico btn-rojo" onclick="eliminarPropiedad('${p.id}')">Eliminar</button></span></div>`).join("") || "<p style='color:var(--gris)'>Aún no hay propiedades publicadas.</p>";
+    <span style="display:flex;gap:6px"><button class="btn btn-chico" style="border:1px solid var(--borde)" title="Copiar enlace" onclick="copiarEnlace('${enlaceDe(p)}')">🔗</button><button class="btn btn-chico" style="border:1px solid var(--borde)" onclick="editarPropiedad('${p.id}')">Editar</button><button class="btn btn-chico btn-rojo" onclick="eliminarPropiedad('${p.id}')">Eliminar</button></span></div>`).join("") || "<p style='color:var(--gris)'>Aún no hay propiedades publicadas.</p>";
 }
 
 /* ----------------------------- INICIO ----------------------------- */
