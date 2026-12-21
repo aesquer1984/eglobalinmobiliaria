@@ -1,5 +1,36 @@
 [
   {
+    "id": "pmxwkq53y",
+    "titulo": "Departamento 2 Dormitorios Amplios Metro Quinta Normal",
+    "operacion": "arriendo",
+    "tipo": "Departamento",
+    "precio": 430000,
+    "moneda": "CLP",
+    "comuna": "Santiago",
+    "region": "Metropolitana",
+    "dormitorios": 2,
+    "banos": 1,
+    "m2": 55,
+    "m2total": 59,
+    "estac": 0,
+    "bodegas": 0,
+    "descripcion": "🏠 Departamento en arriendo – Rosas 3286, Santiago\n\n✨ Amplio depto de 59 m² aprox. ubicado en el piso 15, con terraza y cocina independiente amoblada.\n\n📍 A pasos del Metro Quinta Normal (Línea 5) y Matucana – súper conectado y céntrico.\n\nCaracterísticas del depto\n🛏️ 2 dormitorios + 1 baño\n🛋️ Living-comedor con terraza\n🍳 Cocina independiente amoblada\n☀️ Orientación norte, oriente y sur\n🚫 Sin estacionamiento propio ni bodega\n\nEquipamiento del edificio\n🔐 Conserjería con control de acceso y ascensor\n🏊 Piscina, gimnasio y sala multiuso\n🧺 Lavandería\n🚗 Estacionamiento de visitas\n\n💰 Arriendo mensual: $430.000\n🧾 Gastos comunes actuales: $116.000\n\n¡Ideal para quienes buscan comodidad y excelente ubicación! 🌟\nInteresados, escriban por mensaje 📩",
+    "destacada": false,
+    "fotos": [
+      "img/santiago-departamento-2-dormitorios-ampl-pmxwkq53y-mxwkq53y-1.jpg",
+      "img/santiago-departamento-2-dormitorios-ampl-pmxwkq53y-mxwkq53y-2.jpg",
+      "img/santiago-departamento-2-dormitorios-ampl-pmxwkq53y-mxwkq53y-3.jpg",
+      "img/santiago-departamento-2-dormitorios-ampl-pmxwkq53y-mxwkq53y-4.jpg",
+      "img/santiago-departamento-2-dormitorios-ampl-pmxwkq53y-mxwkq53y-5.jpg",
+      "img/santiago-departamento-2-dormitorios-ampl-pmxwkq53y-mxwkq53y-6.jpg",
+      "img/santiago-departamento-2-dormitorios-ampl-pmxwkq53y-mxwkq53y-7.jpg",
+      "img/santiago-departamento-2-dormitorios-ampl-pmxwkq53y-mxwkq53y-8.jpg",
+      "img/santiago-departamento-2-dormitorios-ampl-pmxwkq53y-mxwkq53y-9.jpg"
+    ],
+    "enlace": "p/departamento-2-dormitorios-amplios-metro-pmxwkq53y/",
+    "og": "img/og-pmxwkq53y-mxwkq53y.jpg"
+  },
+  {
     "id": "pmxauxskg",
     "titulo": "Gran y Hermoso Departamento, a Pasos de Metro, 2 Estacionamientos",
     "operacion": "venta",
@@ -33,6 +64,8 @@
       "img/providencia-gran-y-hermoso-departamento--pmxauxskg-mxauxskg-15.jpg",
       "img/providencia-gran-y-hermoso-departamento--pmxauxskg-mxauxskg-16.jpg",
       "img/providencia-gran-y-hermoso-departamento--pmxauxskg-mxauxskg-17.jpg"
-    ]
+    ],
+    "enlace": "p/gran-y-hermoso-departamento-a-pasos-de-m-pmxauxskg/",
+    "og": "img/og-pmxauxskg-mxwkq53y.jpg"
   }
 ]
