@@ -57,7 +57,7 @@
   .menu-btn{display:none;background:none;border:0;color:#fff;font-size:1.8rem;cursor:pointer}
 
   /* HERO */
-  .hero{background:linear-gradient(115deg,var(--azul-oscuro) 0%,var(--azul) 50%,var(--azul-claro) 100%);color:#fff;padding:96px 0 120px;position:relative;overflow:hidden}
+  .hero{background:linear-gradient(115deg,var(--azul-oscuro) 0%,var(--azul) 50%,var(--azul-claro) 100%);color:#fff;padding:96px 0;position:relative;overflow:hidden}
   .hero::after{content:"";position:absolute;right:-160px;top:-120px;width:560px;height:560px;border-radius:50%;border:2px solid rgba(191,220,242,.18);box-shadow:0 0 0 70px rgba(191,220,242,.05),0 0 0 140px rgba(191,220,242,.03)}
   .hero .contenedor{position:relative;z-index:1}
   .hero .etiqueta{color:var(--celeste)}
@@ -67,13 +67,14 @@
   .hero .acciones{display:flex;gap:14px;flex-wrap:wrap}
 
   /* BUSCADOR */
-  .buscador{background:#fff;border-radius:var(--radio);box-shadow:0 16px 40px rgba(10,31,92,.16);padding:22px;margin-top:-54px;position:relative;z-index:5;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:12px}
+  .buscador{background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);padding:22px;margin-top:28px;border:1px solid var(--borde);display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr auto;gap:12px}
   .buscador label{display:block;font-size:.72rem;font-weight:700;color:var(--gris);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
   .buscador input,.buscador select{width:100%;padding:12px 14px;border:1px solid var(--borde);border-radius:10px;font-family:inherit;font-size:.92rem;color:var(--texto);background:#fff}
   .buscador .btn{align-self:end;height:46px}
 
   /* CIFRAS */
-  .cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:56px 0 0}
+  .cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:40px 0}
+  .franja-cifras{background:var(--celeste-suave)}
   .cifra{text-align:center;padding:10px}
   .cifra strong{display:block;font-size:2.4rem;font-weight:800;color:var(--azul)}
   .cifra span{color:var(--gris);font-size:.9rem}
@@ -251,7 +252,6 @@
   }
 
   /* PROYECTOS */
-  #proyectos:not([style*="none"]) + #propiedades{padding-top:0;scroll-margin-top:110px}
   .tabs-p{display:flex;gap:8px;margin:28px 0 30px;flex-wrap:wrap}
   .tab-p{min-height:44px;padding:9px 20px;border-radius:999px;border:1px solid var(--borde);background:#fff;font-weight:600;font-size:.88rem;cursor:pointer;font-family:inherit;color:var(--gris)}
   .tab-p.activo{background:var(--azul);color:#fff;border-color:var(--azul)}
@@ -311,36 +311,6 @@
   </div>
 </section>
 
-<!-- ===================== BUSCADOR + CIFRAS ===================== -->
-<div class="contenedor">
-  <form class="buscador" onsubmit="event.preventDefault();aplicarFiltros();document.getElementById('propiedades').scrollIntoView()">
-    <div class="campo-texto">
-      <label for="f-texto">Buscar</label>
-      <input id="f-texto" type="text" placeholder="Comuna, sector o palabra clave">
-    </div>
-    <div>
-      <label for="f-operacion">Operación</label>
-      <select id="f-operacion"><option value="">Todas</option><option value="venta">Venta</option><option value="arriendo">Arriendo</option></select>
-    </div>
-    <div>
-      <label for="f-tipo">Tipo</label>
-      <select id="f-tipo"><option value="">Todos</option></select>
-    </div>
-    <div>
-      <label for="f-region">Región</label>
-      <select id="f-region"><option value="">Todas</option></select>
-    </div>
-    <button class="btn btn-azul" type="submit">Buscar</button>
-  </form>
-
-  <div class="cifras">
-    <div class="cifra"><strong>15+</strong><span>años de experiencia</span></div>
-    <div class="cifra"><strong>Cientos</strong><span>de operaciones concretadas</span></div>
-    <div class="cifra"><strong>4</strong><span>regiones de Chile</span></div>
-    <div class="cifra"><strong>360°</strong><span>gestión inmobiliaria e hipotecaria</span></div>
-  </div>
-</div>
-
 <!-- ===================== PROYECTOS ===================== -->
 <section id="proyectos" style="display:none">
   <div class="contenedor">
@@ -354,12 +324,43 @@
   </div>
 </section>
 
+<!-- ===================== CIFRAS ===================== -->
+<div class="franja-cifras">
+<div class="contenedor">
+  <div class="cifras">
+    <div class="cifra"><strong>15+</strong><span>años de experiencia</span></div>
+    <div class="cifra"><strong>Cientos</strong><span>de operaciones concretadas</span></div>
+    <div class="cifra"><strong>4</strong><span>regiones de Chile</span></div>
+    <div class="cifra"><strong>360°</strong><span>gestión inmobiliaria e hipotecaria</span></div>
+  </div>
+</div>
+</div>
+
 <!-- ===================== PROPIEDADES ===================== -->
 <section id="propiedades">
   <div class="contenedor">
     <span class="etiqueta">Propiedades disponibles</span>
     <h2 class="titulo">Encuentra la propiedad que buscas</h2>
     <p class="bajada">Casas, departamentos, oficinas, terrenos y más, seleccionados y asesorados por nuestro equipo.</p>
+    <form class="buscador" onsubmit="event.preventDefault();aplicarFiltros();document.getElementById('propiedades').scrollIntoView()">
+      <div class="campo-texto">
+        <label for="f-texto">Buscar</label>
+        <input id="f-texto" type="text" placeholder="Comuna, sector o palabra clave">
+      </div>
+      <div>
+        <label for="f-operacion">Operación</label>
+        <select id="f-operacion"><option value="">Todas</option><option value="venta">Venta</option><option value="arriendo">Arriendo</option></select>
+      </div>
+      <div>
+        <label for="f-tipo">Tipo</label>
+        <select id="f-tipo"><option value="">Todos</option></select>
+      </div>
+      <div>
+        <label for="f-region">Región</label>
+        <select id="f-region"><option value="">Todas</option></select>
+      </div>
+      <button class="btn btn-azul" type="submit">Buscar</button>
+    </form>
     <div class="tabs">
       <button class="tab activo" data-op="">Todas</button>
       <button class="tab" data-op="venta">En venta</button>
