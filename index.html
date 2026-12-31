@@ -1377,9 +1377,9 @@ async function eliminarProyecto(id){
    ahorro de datos o con "reducir movimiento" queda la imagen fija. */
 function videoPortada(){
   const red = navigator.connection || {};
-  if(!matchMedia("(min-width: 901px) and (prefers-reduced-motion: no-preference)").matches || red.saveData || /2g|3g/.test(red.effectiveType || "")) return;
+  if(!matchMedia("(prefers-reduced-motion: no-preference)").matches || red.saveData || /2g|3g/.test(red.effectiveType || "")) return;
   const v = document.createElement("video");
-  v.muted = v.loop = v.playsInline = true; v.setAttribute("muted", ""); v.tabIndex = -1; v.src = "img/portada.mp4";
+  v.muted = v.loop = v.playsInline = true; v.setAttribute("muted", ""); v.tabIndex = -1; v.src = matchMedia("(max-width: 600px)").matches ? "img/portada-movil.mp4" : "img/portada.mp4";   // vertical y más liviano en celulares
   v.addEventListener("playing", () => v.classList.add("listo"), { once: true });
   document.getElementById("hero-fondo").appendChild(v);
   new IntersectionObserver(e => { if(e[e.length-1].isIntersecting) v.play().catch(() => {}); else v.pause(); }).observe(v);   // se detiene al salir de pantalla
