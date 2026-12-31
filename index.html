@@ -92,6 +92,15 @@
 
   /* CIFRAS */
   .cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:40px 0}
+  .marcas{padding:34px 0 38px;background:#fff;border-bottom:1px solid var(--borde);overflow:hidden}
+  .marcas p{text-align:center;color:var(--gris);font-size:.95rem;font-weight:600;margin-bottom:22px;padding:0 16px;text-wrap:balance}
+  .marcas-v{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .marcas-t{display:flex;width:max-content;animation:marcas 55s linear infinite}
+  .marcas-v:hover .marcas-t{animation-play-state:paused}
+  .marcas-t span{flex:none;display:grid;place-items:center;width:190px;height:96px;margin-right:18px}
+  @keyframes marcas{to{transform:translateX(-50%)}}
+  @media (max-width:600px){.marcas-t span{width:156px;height:80px;margin-right:12px}.marcas-t img{zoom:.8}}
+  @media (prefers-reduced-motion:reduce){.marcas-t{animation:none}.marcas-v{overflow-x:auto}}
   .franja-cifras{background:var(--celeste-suave)}
   .cifra{text-align:center;padding:10px}
   .cifra strong{display:block;font-size:2.4rem;font-weight:800;color:var(--azul)}
@@ -328,6 +337,30 @@
     </div>
   </div>
 </section>
+
+<!-- ===================== INMOBILIARIAS (carrusel de logos; la segunda mitad se copia sola) ===================== -->
+<div class="marcas" id="marcas">
+  <p>Trabajamos con las principales inmobiliarias del país</p>
+  <div class="marcas-v">
+    <div class="marcas-t">
+      <span><img src="img/logos/fundamenta.webp" width="61" height="64" alt="Fundamenta"></span>
+      <span><img src="img/logos/activa.webp" width="143" height="63" alt="Activa"></span>
+      <span><img src="img/logos/gespania.webp" width="53" height="64" alt="Gespania"></span>
+      <span><img src="img/logos/exxacon.webp" width="150" height="28" alt="Exxacon"></span>
+      <span><img src="img/logos/norte-verde.webp" width="64" height="64" alt="Norte Verde"></span>
+      <span><img src="img/logos/maestra.webp" width="150" height="28" alt="Maestra"></span>
+      <span><img src="img/logos/metra.webp" width="89" height="64" alt="Metra"></span>
+      <span><img src="img/logos/socovesa.webp" width="150" height="34" alt="Socovesa"></span>
+      <span><img src="img/logos/imagina.webp" width="150" height="47" alt="Imagina"></span>
+      <span><img src="img/logos/danacorp.webp" width="150" height="28" alt="Danacorp"></span>
+      <span><img src="img/logos/dicsa.webp" width="150" height="31" alt="Dicsa"></span>
+      <span><img src="img/logos/nollagam.webp" width="78" height="64" alt="Nollagam"></span>
+      <span><img src="img/logos/innovavision.webp" width="150" height="51" alt="Innovavisión"></span>
+      <span><img src="img/logos/ingevec.webp" width="150" height="43" alt="Ingevec"></span>
+      <span><img src="img/logos/vimac.webp" width="80" height="64" alt="Vimac"></span>
+    </div>
+  </div>
+</div>
 
 <!-- ===================== PROYECTOS ===================== -->
 <section id="proyectos" style="display:none">
@@ -1375,6 +1408,12 @@ async function eliminarProyecto(id){
 /* ---------------- VIDEO DE PORTADA ----------------
    Solo en pantallas grandes y cuando la página ya cargó. En celulares, con
    ahorro de datos o con "reducir movimiento" queda la imagen fija. */
+/* Carrusel de logos: copia la lista para que el giro no tenga corte */
+(function(){
+  const t = document.querySelector(".marcas-t");
+  [...t.children].forEach(x => { const c = x.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.firstElementChild.alt = ""; t.appendChild(c); });
+})();
+
 function videoPortada(){
   const red = navigator.connection || {};
   if(!matchMedia("(prefers-reduced-motion: no-preference)").matches || red.saveData || /2g|3g/.test(red.effectiveType || "")) return;
