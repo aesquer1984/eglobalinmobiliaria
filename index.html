@@ -249,6 +249,35 @@
     .grilla{grid-template-columns:1fr}
     .wsp-tip{display:none}
   }
+
+  /* PROYECTOS */
+  #proyectos{padding-top:0}
+  .tabs-p{display:flex;gap:8px;margin:28px 0 30px;flex-wrap:wrap}
+  .tab-p{min-height:44px;padding:9px 20px;border-radius:999px;border:1px solid var(--borde);background:#fff;font-weight:600;font-size:.88rem;cursor:pointer;font-family:inherit;color:var(--gris)}
+  .tab-p.activo{background:var(--azul);color:#fff;border-color:var(--azul)}
+  .card.proy{cursor:default}
+  .card.proy .flecha{opacity:1;width:44px;height:44px}
+  .card.proy .badge{text-transform:none;letter-spacing:0;font-size:.8rem}
+  .badge.inmediata{background:#0B7459}
+  .card.proy .precio .desde{font-size:.88rem;font-weight:600;color:var(--gris)}
+  .proy .inmob{color:var(--gris);font-size:.88rem}
+  .proy .caracteristicas{padding-bottom:18px;gap:6px 14px}
+  .proy .acciones-p{display:flex;gap:10px}
+  .proy .acciones-p .btn{flex:1;justify-content:center;padding:10px 8px;min-height:46px}
+  .btn-linea{background:#fff;color:var(--azul);border-color:var(--azul)}
+  .btn-linea:hover{background:var(--celeste-suave)}
+  .mas-p{text-align:center;margin-top:34px}
+  .nota-p{margin-top:28px;font-size:.86rem;color:var(--gris)}
+  .admin-tabs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+  .previa-p{display:flex;gap:14px;align-items:center;border:1px solid var(--borde);border-radius:12px;padding:12px;margin-top:10px}
+  .previa-p img{width:96px;height:72px;object-fit:cover;border-radius:8px;flex:none;background:var(--celeste-suave)}
+  .previa-p small{color:var(--gris);display:block;line-height:1.45}
+  .previa-p.mal{border-color:#F3B4B6;background:#FDECEC;color:#8A1C1F}
+  @media (max-width:1040px){
+    .nav ul{display:none;position:absolute;top:78px;left:0;right:0;background:var(--azul-oscuro);flex-direction:column;padding:20px;gap:16px}
+    .nav ul.abierto{display:flex}
+    .menu-btn{display:block}
+  }
 </style>
 </head>
 <body>
@@ -260,6 +289,7 @@
     <button class="menu-btn" onclick="document.querySelector('.nav ul').classList.toggle('abierto')" aria-label="Menú">☰</button>
     <ul>
       <li><a href="#propiedades">Propiedades</a></li>
+      <li id="nav-proyectos" style="display:none"><a href="#proyectos">Proyectos</a></li>
       <li><a href="#nosotros">Nosotros</a></li>
       <li><a href="#servicios">Servicios</a></li>
       <li><a href="#cobertura">Cobertura</a></li>
@@ -323,6 +353,19 @@
       <button class="tab" data-op="arriendo">En arriendo</button>
     </div>
     <div class="grilla" id="grilla"></div>
+  </div>
+</section>
+
+<!-- ===================== PROYECTOS ===================== -->
+<section id="proyectos" style="display:none">
+  <div class="contenedor">
+    <span class="etiqueta">Proyectos nuevos</span>
+    <h2 class="titulo">Encuentra tu departamento nuevo</h2>
+    <p class="bajada">Proyectos de distintas inmobiliarias, con entrega inmediata o futura, y nuestra asesoría en cada paso.</p>
+    <div class="tabs-p" id="tabs-proyectos" role="group" aria-label="Filtrar por comuna"></div>
+    <div class="grilla" id="grilla-proyectos"></div>
+    <div class="mas-p" id="mas-proyectos"></div>
+    <p class="nota-p">Valores desde en UF, sujetos a disponibilidad y a cambios de cada inmobiliaria. Las imágenes son referenciales.</p>
   </div>
 </section>
 
@@ -441,7 +484,7 @@
     </div>
     <div class="pie-legal">
       <span>© <span id="anio"></span> Eglobal Gestión Inmobiliaria. Todos los derechos reservados.</span>
-      <button class="link-admin" onclick="abrirAdmin()">Administrar propiedades</button>
+      <button class="link-admin" onclick="abrirAdmin()">Administrar sitio</button>
     </div>
   </div>
 </footer>
@@ -464,7 +507,8 @@
 <div class="modal" id="modal-admin" onclick="if(event.target===this)cerrarAdmin()">
   <div class="modal-caja admin-caja">
     <button class="cerrar" onclick="cerrarAdmin()">×</button>
-    <h2>Administrar propiedades</h2>
+    <h2>Administrar sitio</h2>
+    <div class="admin-tabs" id="admin-tabs" role="group" aria-label="Qué administrar" style="display:none"><button type="button" class="tab-p activo" data-panel="propiedades" aria-pressed="true" onclick="verPanel('propiedades')">Propiedades</button><button type="button" class="tab-p" data-panel="proyectos" aria-pressed="false" onclick="verPanel('proyectos')">Proyectos</button></div>
 
     <!-- Conexión con GitHub -->
     <div id="panel-config" style="display:none">
@@ -479,6 +523,21 @@
         </div>
       </div>
       <div id="config-estado" class="aviso" style="display:none"></div>
+    </div>
+
+    <!-- Proyectos -->
+    <div id="panel-proyectos" style="display:none">
+      <p class="ayuda">Pega el link de JetGallery del proyecto. El panel completa automáticamente el nombre, la comuna, los precios y las fotos. Puedes pegar varios links, uno por línea.</p>
+      <div class="admin-grid">
+        <div class="full"><label for="pr-links">Link de JetGallery</label><textarea id="pr-links" style="min-height:76px" placeholder="https://jetgallery.jetbrokers.io/..." oninput="programarLectura()"></textarea></div>
+      </div>
+      <div id="pr-previas" aria-live="polite"></div>
+      <div class="admin-acciones"><button class="btn btn-azul" type="button" id="btn-publicar-p" onclick="publicarProyectos()" disabled>Publicar proyecto</button></div>
+      <div id="estado-proyectos" class="aviso" style="display:none" aria-live="polite"></div>
+      <div class="lista-admin">
+        <h3 style="color:var(--azul-oscuro);margin-bottom:6px">Proyectos publicados</h3>
+        <div id="lista-proyectos"></div>
+      </div>
     </div>
 
     <!-- Formulario y lista -->
@@ -793,10 +852,13 @@ function mostrarConfig(){
   document.getElementById("g-token").value = c.token || "";
   document.getElementById("panel-config").style.display = "";
   document.getElementById("panel-trabajo").style.display = "none";
+  document.getElementById("panel-proyectos").style.display = "none";
+  document.getElementById("admin-tabs").style.display = "none";
 }
 async function mostrarTrabajo(){
   document.getElementById("panel-config").style.display = "none";
-  document.getElementById("panel-trabajo").style.display = "";
+  document.getElementById("admin-tabs").style.display = "";
+  verPanel("propiedades");
   document.getElementById("lista-admin").innerHTML = "<p style='color:var(--gris)'>Cargando…</p>";
   try{ propiedades = await leerPropiedadesGitHub(); llenarSelects(); renderGrilla(); }
   catch(e){ estado("No se pudo leer la lista desde GitHub: " + e.message, true); }
@@ -1070,6 +1132,222 @@ function renderListaAdmin(){
     <span style="display:flex;gap:6px"><button class="btn btn-chico" style="border:1px solid var(--borde)" title="Copiar enlace" onclick="copiarEnlace('${enlaceDe(p)}')">🔗</button><button class="btn btn-chico" style="border:1px solid var(--borde)" onclick="editarPropiedad('${p.id}')">Editar</button><button class="btn btn-chico btn-rojo" onclick="eliminarPropiedad('${p.id}')">Eliminar</button></span></div>`).join("") || "<p style='color:var(--gris)'>Aún no hay propiedades publicadas.</p>";
 }
 
+
+/* =====================================================================
+   PROYECTOS (JetGallery / JetBrokers)
+   proyectos.json guarda el link de cada proyecto y una copia de sus datos.
+   La web muestra la copia de inmediato y luego la actualiza en línea desde
+   JetGallery. Si JetGallery no responde, queda visible la copia.
+   ===================================================================== */
+const JET = "https://jetgallery.jetbrokers.io";
+let proyectos = [], comunaP = "", todosP = false;
+const idxProy = {};
+const ICO_P = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2C50A6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="${d}"/></svg>`;
+const ICO_CAMA = ICO_P("M3 18v-5h18v5M3 13V6M21 13v-1a3 3 0 0 0-3-3h-7v4M7 10.5h.01"), ICO_BANO = ICO_P("M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2"), ICO_M2 = ICO_P("M4 9V4h5M20 15v5h-5M4 4l16 16"), ICO_PIN = ICO_P("M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21zM12 11.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4");
+
+/* Acepta /org/proyecto/corredor/nombre y /org/proyecto/nombre */
+function partesLink(texto){
+  let u; try{ u = new URL(texto.trim()); }catch(e){ return null; }
+  if(u.protocol !== "https:" || u.hostname !== "jetgallery.jetbrokers.io") return null;
+  const s = u.pathname.split("/").filter(Boolean);
+  if(s.length < 3 || s.length > 4 || !s.slice(0, s.length - 1).every(x => /^[A-Za-z0-9_-]{4,20}$/.test(x))) return null;
+  return { org: s[0], id: s[1], corredor: s.length === 4 ? s[2] : "", link: u.origin + u.pathname };
+}
+const rango = (v, uno, varios) => v[0] === v[v.length-1] ? `${v[0]} ${Number(v[0]) === 1 ? uno : varios}` : `${v[0]} a ${v[v.length-1]} ${varios}`;
+
+/* Convierte la respuesta de JetGallery en los datos de la tarjeta */
+function datosProyecto(j, x){
+  const disp = (j.models || []).filter(m => Number(m.apartmentsAvailable) > 0 && Number(m.priceFinal) > 0);
+  const orden = (l) => [...new Set(l)].filter(n => !isNaN(n)).sort((a,b) => a - b);
+  const dorm = orden(disp.map(m => Number(m.rooms))), banos = orden(disp.map(m => Math.max(1, Number(m.bathrooms))));
+  const m2 = disp.flatMap(m => m.surfaceTotal || []).map(Number).filter(n => n > 0);
+  const precios = disp.map(m => Number(m.priceFinal));
+  const img = (t) => (j.files || []).filter(f => f.type === t && /^image\//.test(f.mime || "")).map(f => f.id);
+  const com = img("projectPerkCommonArea"), dep = img("projectPerk");
+  const fotos = [...new Set([j.coverId, com[0], dep[0], com[1], dep[1], com[2], com[3]])].filter(f => /^[A-Za-z0-9_-]+$/.test(f || "")).slice(0, 6);
+  return {
+    id: x.id, org: x.org, corredor: x.corredor, link: x.link,
+    nombre: String(j.name || "").replace(/\s*\(.*?\)\s*$/, "").trim(),
+    inmobiliaria: j.jetGalleryHideDeveloper ? "" : String(j.developerName || "").replace(/ Constructora e Inmobiliaria$/i, "").trim(),
+    comuna: String(j.locality || "").trim(), direccion: String(j.address || "").trim(),
+    desde: precios.length ? Math.round(Math.min(...precios)) : 0,
+    inmediata: j.stage === "deliveryReady", anio: String(j.yearOfDelivery || "").trim(),
+    dormitorios: dorm.length ? rango(dorm.map(n => n === 0 ? "Studio" : n), "dorm.", "dorm.").replace(/^Studio dorm\.$/, "Studio") : "",
+    banos: banos.length ? rango(banos, "baño", "baños") : "",
+    m2: m2.length ? Math.floor(Math.min(...m2)) : 0, fotos
+  };
+}
+async function leerJet(x){
+  const corte = new AbortController(), t = setTimeout(() => corte.abort(), 15000);
+  try{
+    const r = await fetch(`${JET}/api/gallery/details/${x.org}/${x.id}${x.corredor ? "/" + x.corredor : ""}`, { signal: corte.signal });
+    if(!r.ok) throw new Error("JetGallery respondió " + r.status);
+    const j = await r.json();
+    if(!j || !j.name || !j.locality) throw new Error("la ficha no trae nombre o comuna");
+    return datosProyecto(j, x);
+  }finally{ clearTimeout(t); }
+}
+const fotoJet = (p, i) => `${JET}/api/gallery/download/${p.org}/${p.fotos[i]}/800/600`;
+const fotosP = (p) => p.fotos.length ? p.fotos.map((_, i) => fotoJet(p, i)) : [fotoPlaceholder("Departamento")];
+const precioP = (p) => p.desde ? `<span class="desde">Desde</span> UF ${p.desde.toLocaleString("es-CL", {useGrouping: "always"})}` : "Precio a consultar";
+const entregaP = (p) => p.inmediata ? "Entrega inmediata" : (p.anio ? "Entrega " + p.anio : "Entrega futura");
+
+function moverProy(ev, id, dir){
+  if(ev) ev.preventDefault();
+  const p = proyectos.find(x => x.id === id); if(!p) return;
+  const f = fotosP(p), n = f.length; if(n < 2) return;
+  const i = ((idxProy[id] || 0) + dir + n) % n; idxProy[id] = i;
+  const caja = document.querySelector(`.proy[data-id="${id}"] .foto`); if(!caja) return;
+  caja.querySelector("img").src = f[i];
+  const ind = caja.querySelector(".puntos,.contador"); if(ind) ind.outerHTML = indicador(n, i);
+  precargar(f[(i + dir + n) % n]);
+}
+function tarjetaProyecto(p){
+  const f = fotosP(p), i = Math.min(idxProy[p.id] || 0, f.length - 1), n = esc(p.nombre);
+  return `
+    <article class="card proy" data-id="${p.id}">
+      <div class="foto" ontouchstart="inicioToque(event)" ontouchend="finToque(event, d => moverProy(null,'${p.id}',d))">
+        <img src="${f[i]}" alt="Proyecto ${n}" loading="lazy">
+        ${f.length > 1 ? `<button class="flecha izq" aria-label="Foto anterior de ${n}" onclick="moverProy(event,'${p.id}',-1)">${ICO_IZQ}</button><button class="flecha der" aria-label="Foto siguiente de ${n}" onclick="moverProy(event,'${p.id}',1)">${ICO_DER}</button>` : ""}
+        ${indicador(f.length, i)}
+        <span class="badge ${p.inmediata ? "inmediata" : ""}">${esc(entregaP(p))}</span>
+      </div>
+      <div class="cuerpo">
+        <div class="precio">${precioP(p)}</div>
+        <h3>${n}</h3>
+        ${p.inmobiliaria ? `<div class="inmob">Inmobiliaria ${esc(p.inmobiliaria)}</div>` : ""}
+        <div class="ubicacion">${ICO_PIN}${esc([p.direccion, p.comuna].filter(Boolean).join(", "))}</div>
+        <div class="caracteristicas">${p.dormitorios ? `<span>${ICO_CAMA}${esc(p.dormitorios)}</span>` : ""}${p.banos ? `<span>${ICO_BANO}${esc(p.banos)}</span>` : ""}${p.m2 ? `<span>${ICO_M2}Desde ${Number(p.m2)} m²</span>` : ""}</div>
+        <div class="acciones-p">
+          <a class="btn btn-azul" target="_blank" rel="noopener" href="${esc(p.link)}" aria-label="Ver proyecto ${n}">Ver proyecto</a>
+          <a class="btn btn-linea" target="_blank" rel="noopener" href="${linkWsp(`Hola Eglobal, quiero cotizar el proyecto ${p.nombre} en ${p.comuna}.`)}" aria-label="Cotizar ${n} por WhatsApp">Cotizar</a>
+        </div>
+      </div>
+    </article>`;
+}
+function renderProyectos(){
+  document.getElementById("proyectos").style.display = proyectos.length ? "" : "none";
+  document.getElementById("nav-proyectos").style.display = proyectos.length ? "" : "none";
+  const comunas = [...new Set(proyectos.map(p => p.comuna))].sort((a,b) => a.localeCompare(b, "es"));
+  if(comunaP && !comunas.includes(comunaP)) comunaP = "";
+  const cuenta = (c) => proyectos.filter(p => !c || p.comuna === c).length;
+  document.getElementById("tabs-proyectos").innerHTML = ["", ...comunas].map((c, i) =>
+    `<button type="button" class="tab-p ${c === comunaP ? "activo" : ""}" aria-pressed="${c === comunaP}" data-i="${i}">${esc(c || "Todas")} (${cuenta(c)})</button>`).join("");
+  document.querySelectorAll(".tab-p[data-i]").forEach(b => b.onclick = () => { comunaP = ["", ...comunas][b.dataset.i]; todosP = false; renderProyectos(); });
+  const lista = proyectos.filter(p => !comunaP || p.comuna === comunaP).sort((a,b) => (a.desde || Infinity) - (b.desde || Infinity));
+  const ver = todosP ? lista : lista.slice(0, 6), faltan = lista.length - ver.length;
+  document.getElementById("grilla-proyectos").innerHTML = ver.map(tarjetaProyecto).join("");
+  document.getElementById("mas-proyectos").innerHTML = faltan ? `<button type="button" class="btn btn-linea" onclick="todosP=true;renderProyectos()">Ver ${faltan} proyecto${faltan > 1 ? "s" : ""} más</button>` : "";
+}
+/* Descarta entradas dañadas para que nunca rompan la página */
+const proyectosValidos = (l) => (Array.isArray(l) ? l : []).filter(p => p && partesLink(p.link || "") && /^[A-Za-z0-9_-]+$/.test(p.id) && /^[A-Za-z0-9_-]+$/.test(p.org) && p.nombre).map(p => ({...p, desde: Number(p.desde) || 0, fotos: (p.fotos || []).filter(f => /^[A-Za-z0-9_-]+$/.test(f))}));
+async function cargarProyectos(){
+  try{
+    const r = await fetch("proyectos.json?t=" + Date.now(), {cache:"no-store"});
+    proyectos = proyectosValidos(r.ok ? await r.json() : []);
+  }catch(e){ proyectos = []; }
+  renderProyectos();
+  if(proyectos.length) actualizarEnLinea();
+}
+async function actualizarEnLinea(){
+  const nuevos = await Promise.all(proyectos.map(p => leerJet(p).catch(() => null)));
+  const porId = Object.fromEntries(nuevos.filter(Boolean).map(p => [p.id, p]));
+  const antes = JSON.stringify(proyectos);
+  proyectos = proyectos.map(p => porId[p.id] || p);
+  if(JSON.stringify(proyectos) !== antes) renderProyectos();
+}
+
+/* ---------------- PROYECTOS: panel de administración ---------------- */
+let previasP = [], turnoP = 0, esperaP = null, publicandoP = false;
+function verPanel(cual){
+  document.getElementById("panel-trabajo").style.display = cual === "propiedades" ? "" : "none";
+  document.getElementById("panel-proyectos").style.display = cual === "proyectos" ? "" : "none";
+  document.querySelectorAll("[data-panel]").forEach(b => { b.classList.toggle("activo", b.dataset.panel === cual); b.setAttribute("aria-pressed", b.dataset.panel === cual); });
+  if(cual === "proyectos") abrirPanelProyectos();
+}
+function estadoP(texto, tipo){
+  const e = document.getElementById("estado-proyectos"), c = { ok:["#E8F7EF","#9FD9B8","#135C36"], mal:["#FDECEC","#F3B4B6","#8A1C1F"] }[tipo] || ["#FFF8E1","#F2D27A","#6B5200"];
+  e.style.display = ""; e.innerHTML = texto; [e.style.background, e.style.borderColor, e.style.color] = c;
+}
+async function leerProyectosGitHub(){
+  const c = leerConfig(), r = await fetch(`https://api.github.com/repos/${c.usuario}/${c.repo}/contents/proyectos.json?ref=${encodeURIComponent(c.rama)}&t=${Date.now()}`, {
+    headers: { "Authorization": "Bearer " + c.token, "Accept": "application/vnd.github+json" }, cache: "no-store" });
+  if(r.status === 404) return { lista: [], sha: undefined };
+  if(!r.ok) throw new Error(r.status === 401 ? "Token inválido o vencido." : "Error " + r.status);
+  const j = await r.json(), bytes = Uint8Array.from(atob(j.content.replace(/\s/g, "")), x => x.charCodeAt(0));
+  return { lista: JSON.parse(new TextDecoder().decode(bytes) || "[]"), sha: j.sha };
+}
+async function guardarProyectosGitHub(lista, sha, mensaje){
+  const c = leerConfig(); let bin = "";
+  new TextEncoder().encode(JSON.stringify(lista, null, 2)).forEach(b => bin += String.fromCharCode(b));
+  await gh(`/repos/${c.usuario}/${c.repo}/contents/proyectos.json`, { method:"PUT", body: JSON.stringify({ message: mensaje, content: btoa(bin), branch: c.rama, ...(sha ? { sha } : {}) }) });
+}
+async function abrirPanelProyectos(){
+  const caja = document.getElementById("lista-proyectos"); caja.innerHTML = "<p style='color:var(--gris)'>Cargando…</p>";
+  try{ proyectos = proyectosValidos((await leerProyectosGitHub()).lista); renderProyectos(); }
+  catch(e){ estadoP("No se pudo leer la lista desde GitHub: " + esc(e.message), "mal"); }
+  renderListaProyectos();
+}
+const resumenP = (p) => [p.inmobiliaria, p.comuna, p.desde ? "desde UF " + p.desde.toLocaleString("es-CL", {useGrouping: "always"}) : "precio a consultar"].filter(Boolean).map(esc).join(" · ");
+function renderListaProyectos(){
+  document.getElementById("lista-proyectos").innerHTML = proyectos.map(p => `
+    <div class="item"><span><b>${esc(p.nombre)}</b><br><small style="color:var(--gris)">${resumenP(p)}</small></span>
+    <span style="display:flex;gap:6px"><a class="btn btn-chico" style="border:1px solid var(--borde)" target="_blank" rel="noopener" href="${esc(p.link)}">Ver ficha</a><button type="button" class="btn btn-chico btn-rojo" onclick="eliminarProyecto('${p.id}')">Eliminar</button></span></div>`).join("") || "<p style='color:var(--gris)'>Aún no hay proyectos publicados.</p>";
+}
+function botonP(){
+  const n = previasP.filter(x => x.datos).length, b = document.getElementById("btn-publicar-p");
+  b.disabled = !n || publicandoP; b.style.opacity = b.disabled ? .5 : 1; b.textContent = n > 1 ? `Publicar ${n} proyectos` : "Publicar proyecto";
+}
+function programarLectura(){ clearTimeout(esperaP); turnoP++; previasP = []; botonP(); esperaP = setTimeout(leerLinks, 350); }
+async function leerLinks(){
+  const turno = ++turnoP, caja = document.getElementById("pr-previas");
+  const lineas = [...new Set(document.getElementById("pr-links").value.split(/\s+/).filter(Boolean))];
+  if(!lineas.length){ caja.innerHTML = ""; return; }
+  caja.innerHTML = `<p style="color:var(--gris);margin-top:10px">Leyendo ${lineas.length > 1 ? lineas.length + " fichas" : "la ficha"}…</p>`;
+  const vistos = new Set();
+  const r = await Promise.all(lineas.map(async l => {
+    const x = partesLink(l);
+    if(!x) return { error: "Este link no es de JetGallery", l };
+    if(vistos.has(x.id)) return { error: "Este proyecto está repetido", l };
+    vistos.add(x.id);
+    try{ return { datos: await leerJet(x) }; }catch(e){ return { error: "No se pudo leer la ficha (" + (e.name === "AbortError" ? "JetGallery tardó demasiado" : e.message) + ")", l }; }
+  }));
+  if(turno !== turnoP) return;                       // el texto cambió mientras se leía
+  previasP = r;
+  caja.innerHTML = r.map(({datos:p, error, l}) => error
+    ? `<div class="previa-p mal"><span><b>${esc(error)}</b><small style="color:inherit;overflow-wrap:anywhere">${esc(l)}</small></span></div>`
+    : `<div class="previa-p"><img src="${fotosP(p)[0]}" alt=""><span><b>${esc(p.nombre)}</b><small>${resumenP(p)}</small><small>${esc([entregaP(p), p.dormitorios, p.banos].filter(Boolean).join(" · "))} · ${p.fotos.length} fotos</small>${proyectos.some(y => y.id === p.id) ? "<small><b>Ya está publicado.</b> Se actualizará.</small>" : ""}${p.corredor ? "" : "<small style='color:#8A1C1F'><b>Este link no trae tu código de corredor.</b> Copia tu link personal desde JetBrokers.</small>"}</span></div>`).join("");
+  botonP();
+}
+async function publicarProyectos(){
+  const nuevos = previasP.filter(x => x.datos).map(x => x.datos);
+  if(!nuevos.length || publicandoP) return;
+  publicandoP = true; botonP();
+  try{
+    estadoP("Guardando cambios en GitHub…");
+    const { lista, sha } = await leerProyectosGitHub(), ids = nuevos.map(p => p.id);
+    const final = nuevos.concat(lista.filter(p => !ids.includes(p.id)));
+    await guardarProyectosGitHub(final, sha, "Publicar proyecto: " + nuevos.map(p => p.nombre).join(", "));
+    proyectos = proyectosValidos(final); renderProyectos(); renderListaProyectos();
+    document.getElementById("pr-links").value = ""; document.getElementById("pr-previas").innerHTML = ""; previasP = [];
+    estadoP(`✅ <b>${nuevos.map(p => esc(p.nombre)).join(", ")}</b> ${nuevos.length > 1 ? "publicados. Aparecerán" : "publicado. Aparecerá"} en el sitio para todos en 1–2 minutos.`, "ok");
+  }catch(e){ estadoP("❌ No se pudo publicar: " + esc(e.message) + "<br>El link sigue en el formulario; intenta de nuevo.", "mal"); }
+  finally{ publicandoP = false; botonP(); }
+}
+async function eliminarProyecto(id){
+  const p = proyectos.find(x => x.id === id);
+  if(!p || publicandoP || !confirm(`¿Quitar "${p.nombre}" del sitio? Su ficha en JetBrokers no se toca.`)) return;
+  publicandoP = true; botonP();
+  try{
+    estadoP("Eliminando…");
+    const { lista, sha } = await leerProyectosGitHub(), final = lista.filter(x => x.id !== id);
+    await guardarProyectosGitHub(final, sha, "Quitar proyecto: " + p.nombre);
+    proyectos = proyectosValidos(final); renderProyectos(); renderListaProyectos();
+    estadoP(`🗑 <b>${esc(p.nombre)}</b> eliminado. Desaparecerá del sitio en 1–2 minutos.`, "ok");
+  }catch(e){ estadoP("❌ No se pudo eliminar: " + esc(e.message), "mal"); }
+  finally{ publicandoP = false; botonP(); }
+}
+
 /* ----------------------------- INICIO ----------------------------- */
 function init(){
   document.getElementById("btn-wsp").href = linkWsp(CONFIG.mensajeWhatsapp);
@@ -1080,6 +1358,7 @@ function init(){
     <li><span class="check">⌖</span>${CONFIG.direccion}</li>`;
   document.querySelectorAll(".nav ul a").forEach(a => a.addEventListener("click", () => document.querySelector(".nav ul").classList.remove("abierto")));
   cargarPropiedades();
+  cargarProyectos();
   if(location.hash === "#admin") abrirAdmin();
   window.addEventListener("hashchange", () => { if(location.hash === "#admin") abrirAdmin(); });
 }
